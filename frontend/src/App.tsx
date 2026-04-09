@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { useTodos } from './hooks/useTodos';
+import { useAuth } from './hooks/useAuth';
 import { Priority, Todo } from './types/todo';
+import AuthPage from './components/AuthPage';
 import './App.css';
 
-const PRIORITY_LABELS: Record<Priority, string> = { low: 'Faible', medium: 'Moyenne', high: 'Haute' };
 const PRIORITY_COLORS: Record<Priority, string> = { low: '#6ee7b7', medium: '#fbbf24', high: '#f87171' };
+const PRIORITY_LABELS: Record<Priority, string> = { low: 'Faible', medium: 'Moyenne', high: 'Haute' };
 
 function PriorityBadge({ priority }: { priority: Priority }) {
   return (
@@ -112,7 +114,7 @@ function TodoItem({ todo, onToggle, onDelete, onUpdate }: {
 
 type Filter = 'all' | 'pending' | 'completed';
 
-export default function App() {
+function TodoApp({ onLogout, userName }: { onLogout: () => void; userName: string }) {
   const { todos, loading, error, stats, addTodo, toggleTodo, updateTodo, deleteTodo } = useTodos();
   const [filter, setFilter] = useState<Filter>('all');
   const [priorityFilter, setPriorityFilter] = useState<Priority | 'all'>('all');
@@ -138,6 +140,15 @@ export default function App() {
           <div className="logo-icon">✓</div>
           <h1>Taskflow</h1>
         </div>
+
+        <div className="user-card">
+          <div className="user-avatar">{userName.charAt(0).toUpperCase()}</div>
+          <div className="user-info">
+            <div className="user-name">{userName}</div>
+            <button className="logout-btn" onClick={onLogout}>Déconnexion</button>
+          </div>
+        </div>
+
         <div className="stats-card">
           <div className="progress-ring">
             <svg viewBox="0 0 80 80">
@@ -155,6 +166,7 @@ export default function App() {
             <div className="stat"><span className="stat-num">{stats.completed}</span><span className="stat-label">Terminés</span></div>
           </div>
         </div>
+
         <nav className="sidebar-nav">
           <p className="nav-label">FILTRER</p>
           {(['all', 'pending', 'completed'] as Filter[]).map(f => (
@@ -190,4 +202,18 @@ export default function App() {
       </main>
     </div>
   );
+}
+
+export default function App() {
+  const { user, loading, login, register, logout } = useAuth();
+
+  if (loading) return (
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', background: '#0f0f13', color: '#a78bfa', fontSize: 18 }}>
+      Chargement...
+    </div>
+  );
+
+  if (!user) return <AuthPage onLogin={login} onRegister={register} />;
+
+  return <TodoApp onLogout={logout} userName={user.name} />;
 }

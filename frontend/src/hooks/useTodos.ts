@@ -1,6 +1,6 @@
-import { useState, useEffect, useCallback } from "react";
-import { Todo, CreateTodoDto, UpdateTodoDto } from "../types/todo";
-import { todoApi } from "../services/todoApi";
+import { useState, useEffect, useCallback } from 'react';
+import { Todo, CreateTodoDto, UpdateTodoDto } from '../types/todo';
+import { todoApi } from '../services/todoApi';
 
 export function useTodos() {
   const [todos, setTodos] = useState<Todo[]>([]);
@@ -14,7 +14,7 @@ export function useTodos() {
       const data = await todoApi.getAll();
       setTodos(data);
     } catch (e) {
-      setError("Impossible de charger les tâches. Le serveur est-il démarré ?");
+      setError('Impossible de charger les tâches. Le serveur est-il démarré ?');
     } finally {
       setLoading(false);
     }
@@ -50,15 +50,5 @@ export function useTodos() {
     pending: todos.filter((t) => !t.completed).length,
   };
 
-  return {
-    todos,
-    loading,
-    error,
-    stats,
-    addTodo,
-    toggleTodo,
-    updateTodo,
-    deleteTodo,
-    refetch: fetchTodos,
-  };
+  return { todos, loading, error, stats, addTodo, toggleTodo, updateTodo, deleteTodo, refetch: fetchTodos };
 }
