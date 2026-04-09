@@ -1,76 +1,57 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Todo } from './todo.entity';
 import { CreateTodoDto } from './dto/create-todo.dto';
 import { UpdateTodoDto } from './dto/update-todo.dto';
-import { Todo } from './todo.entity';
-import { v4 as uuidv4 } from 'uuid';
 
 @Injectable()
 export class TodosService {
-  private todos: Todo[] = [
-    {
-      id: uuidv4(),
-      title: 'Apprendre NestJS',
-      description: 'Découvrir les modules, services et contrôleurs',
-      completed: true,
-      priority: 'high',
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    },
-    {
-      id: uuidv4(),
-      title: 'Construire une API REST',
-      description: 'Implémenter les opérations CRUD avec NestJS',
-      completed: false,
-      priority: 'high',
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    },
-    {
-      id: uuidv4(),
-      title: 'Intégrer React',
-      description: 'Connecter le frontend React au backend NestJS',
-      completed: false,
-      priority: 'medium',
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    },
-  ];
+  constructor(
+    @InjectRepository(Todo)
+    private readonly todoRepository: Repository<Todo>,
+  ) {}
 
-  findAll(): Todo[] {
-    return this.todos.sort(
-      (a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
-    );
+  findAll(): Promise<Todo[]> {
+    return this.todoRepository.find({
+      order: { createdAt: 'DESC' },
+    });
   }
 
-  findOne(id: string): Todo {
-    const todo = this.todos.find((t) => t.id === id);
-    if (!todo) throw new NotFoundException(`Todo #${id} not found`);
+  async findOne(id: string): Promise<Todo> {
+    const todo = await this.todoRepository.findOne({ where: { id } });
+    if (!todo) throw new NotFoundException(`Todo #${id} introuvable`);
     return todo;
   }
 
-  create(createTodoDto: CreateTodoDto): Todo {
-    const todo: Todo = {
-      id: uuidv4(),
-      title: createTodoDto.title,
-      description: createTodoDto.description,
-      completed: false,
-      priority: createTodoDto.priority || 'medium',
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-    this.todos.push(todo);
-    return todo;
+  async create(dto: CreateTodoDto): Promise<Todo> {
+    const todo = this.todoRepository.create({
+      ...dto,
+      priority: dto.priority ?? 'medium',
+    });
+    return this.todoRepository.save(todo);
   }
 
-  update(id: string, updateTodoDto: UpdateTodoDto): Todo {
-    const todo = this.findOne(id);
-    Object.assign(todo, updateTodoDto, { updatedAt: new Date() });
-    return todo;
+  async update(id: string, dto: UpdateTodoDto): Promise<Todo> {
+    const todo = await this.findOne(id);
+    Object.assign(todo, dto);
+    return this.todoRepository.save(todo);
   }
 
-  remove(id: string): void {
-    const index = this.todos.findIndex((t) => t.id === id);
-    if (index === -1) throw new NotFoundException(`Todo #${id} not found`);
-    this.todos.splice(index, 1);
+  async remove(id: string): Promise<void> {
+    const todo = await this.findOne(id);
+    await this.todoRepository.remove(todo);
+  }
+
+  async getStats(): Promise<{
+    total: number;
+    completed: number;
+    pending: number;
+  }> {
+    const total = await this.todoRepository.count();
+    const completed = await this.todoRepository.count({
+      where: { completed: true },
+    });
+    return { total, completed, pending: total - completed };
   }
 }
