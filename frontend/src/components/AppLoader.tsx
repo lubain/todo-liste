@@ -1,0 +1,3 @@
+export default function AppLoader() {
+  return <div className="app-loader">Chargement...</div>;
+}

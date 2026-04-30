@@ -1,44 +1,26 @@
-import { useState, useCallback, useEffect } from 'react';
-import { User, LoginDto, RegisterDto } from '../types/auth';
-import { authApi } from '../services/authApi';
+import { useEffect } from "react";
+import { LoginDto, RegisterDto } from "../types/auth";
+import { useAuthStore } from "../stores/authStore";
 
 export function useAuth() {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const user = useAuthStore((state) => state.user);
+  const loading = useAuthStore((state) => state.loading);
+  const initialize = useAuthStore((state) => state.initialize);
+  const loginAction = useAuthStore((state) => state.login);
+  const registerAction = useAuthStore((state) => state.register);
+  const logout = useAuthStore((state) => state.logout);
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    const stored = localStorage.getItem('user');
-    if (token && stored) {
-      try {
-        setUser(JSON.parse(stored));
-      } catch {
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
-      }
-    }
-    setLoading(false);
-  }, []);
+    void initialize();
+  }, [initialize]);
 
-  const login = useCallback(async (dto: LoginDto) => {
-    const { accessToken, user } = await authApi.login(dto);
-    localStorage.setItem('token', accessToken);
-    localStorage.setItem('user', JSON.stringify(user));
-    setUser(user);
-  }, []);
+  const login = async (dto: LoginDto) => {
+    await loginAction(dto);
+  };
 
-  const register = useCallback(async (dto: RegisterDto) => {
-    const { accessToken, user } = await authApi.register(dto);
-    localStorage.setItem('token', accessToken);
-    localStorage.setItem('user', JSON.stringify(user));
-    setUser(user);
-  }, []);
-
-  const logout = useCallback(() => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    setUser(null);
-  }, []);
+  const register = async (dto: RegisterDto) => {
+    await registerAction(dto);
+  };
 
   return { user, loading, login, register, logout };
 }

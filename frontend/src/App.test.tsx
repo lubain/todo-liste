@@ -1,9 +1,11 @@
-import React from 'react';
-import { render, screen } from '@testing-library/react';
-import App from './App';
+import { render, screen } from "@testing-library/react";
+import App from "./App";
 
-test('renders learn react link', () => {
+test("renders authentication screen when there is no session", async () => {
+  window.localStorage.clear();
+
   render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+
+  expect(await screen.findByText("Connexion")).toBeInTheDocument();
+  expect(screen.getByText("Inscription")).toBeInTheDocument();
 });

@@ -25,6 +25,16 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+.app-loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--accent);
+  font-size: 18px;
+}
+
 .app {
   display: flex;
   min-height: 100vh;
@@ -155,6 +165,10 @@ body {
   letter-spacing: 1px;
   padding: 0 8px;
   margin-bottom: 4px;
+}
+
+.nav-section {
+  margin-top: 24px;
 }
 
 .nav-item {
